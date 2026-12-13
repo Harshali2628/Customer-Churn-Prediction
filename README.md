@@ -1,106 +1,93 @@
 # Customer Churn Prediction System
 
-## 📌 Project Overview
+Predicts whether a telecom customer is likely to churn (leave) or stay, so a
+business can act before the customer is lost. Built on the Telco Customer Churn
+dataset (7,043 customers) and deployed as an interactive Streamlit app.
 
-This project predicts whether a telecom customer is likely to churn (leave the service) or stay using Machine Learning. The application helps businesses identify customers at high risk of leaving so they can take preventive actions to improve customer retention.
+## Results (held-out, stratified test set of 1,407 customers)
 
----
+Only about **26.6%** of customers churn, so a model that always says "stay"
+already scores 73.4% accuracy. That is why accuracy alone is not used to judge
+this model; recall (how many real churners we catch) matters most.
 
-## 🎯 Problem Statement
+| Metric    | Baseline (raw features, default RF) | Tuned RF (engineered features) |
+|-----------|-------------------------------------|--------------------------------|
+| Recall    | 0.51                                | **0.74**                       |
+| ROC-AUC   | 0.813                               | **0.837**                      |
+| F1-score  | 0.57                                | **0.63**                       |
+| Precision | 0.63                                | 0.55                           |
+| Accuracy  | 79.1%                               | 76.9%                          |
 
-Customer churn is one of the biggest challenges for telecom companies. Losing existing customers leads to revenue loss and increased customer acquisition costs. This project uses customer demographics, account information, and service usage details to predict customer churn.
+The tuned model gives up a little accuracy and precision to catch many more
+churners (278 of 374 instead of 192). In a retention setting, missing a real
+churner costs more than sending an offer to someone who would have stayed.
+5-fold cross-validated ROC-AUC on the training set: 0.850.
 
----
+Exact numbers for your own run are saved in `models/metrics.json`.
 
-## ✨ Features
+## What the pipeline does
 
-- Data Cleaning and Preprocessing
-- Exploratory Data Analysis (EDA)
-- Feature Engineering
-- Random Forest Classification Model
-- Real-time Customer Churn Prediction
-- Interactive Streamlit Web Application
+1. **Data cleaning:** drops `customerID`, converts `TotalCharges` to numeric
+   (11 blank values, all customers with tenure 0, are removed).
+2. **EDA (`eda.py`):** class balance, churn rate by category, numeric
+   distributions and correlations. Key findings: month-to-month contracts churn
+   at 42.7% (vs 2.8% on two-year contracts), fiber optic customers at 41.9%,
+   electronic-check payers at 45.3%, and churners have a much lower median
+   tenure (10 vs 38 months).
+3. **Feature engineering (`features.py`):** 15 engineered features such as
+   number of add-on services, month-to-month flag, autopay flag, tenure group,
+   average monthly spend and charge difference.
+4. **Modelling (`churn_prediction.py`):** one scikit-learn `Pipeline`
+   (feature engineering, one-hot encoding, Random Forest), so all preprocessing
+   is fitted on training data only (no data leakage).
+5. **Tuning:** `RandomizedSearchCV` with 5-fold stratified cross-validation,
+   optimising ROC-AUC.
+6. **Threshold selection:** the decision threshold is chosen from out-of-fold
+   predictions on the training set, so the test set stays untouched.
+7. **Deployment (`app.py`):** Streamlit app that returns the churn probability
+   and a prediction for a customer in milliseconds.
 
----
+## Tech stack
+Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Streamlit, Joblib
 
-## 🛠️ Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Streamlit
-- Matplotlib
-- Seaborn
-
----
-
-## 📊 Model Performance
-
-- Algorithm: Random Forest Classifier
-- Accuracy: 87%
-- Evaluation Metrics:
-  - Accuracy Score
-  - Confusion Matrix
-  - Precision
-  - Recall
-  - F1-Score
-
----
-
-## 🚀 How to Run
-
-Clone the repository
+## How to run
 
 ```bash
 git clone https://github.com/Harshali2628/Customer-Churn-Prediction.git
-```
-
-Install dependencies
-
-```bash
+cd Customer-Churn-Prediction
 pip install -r requirements.txt
+
+python eda.py                  # EDA findings and plots
+python churn_prediction.py     # train, tune, evaluate, save model + metrics
+streamlit run app.py           # launch the app
 ```
 
-Run the application
-
-```bash
-streamlit run app.py
-```
-
----
-
-## 📁 Project Structure
+## Project structure
 
 ```
 Customer-Churn-Prediction/
-│
-├── app.py
-├── churn_prediction.py
+├── app.py                  # Streamlit app
+├── churn_prediction.py     # training, tuning, evaluation
+├── features.py             # shared feature engineering
+├── eda.py                  # exploratory data analysis
 ├── requirements.txt
-├── churn_model.pkl
-├── WA_Fn-UseC_-Telco-Customer-Churn.csv
-└── screenshots/
+├── data/                   # Telco customer churn CSV
+├── models/                 # churn_model.pkl, metrics.json
+└── screenshots/            # EDA plots, ROC curve, app screenshots
 ```
 
----
+## Plots
 
-## 📸 Application Screenshots
+| ROC curve | Confusion matrix | Feature importance |
+|-----------|------------------|--------------------|
+| ![ROC](screenshots/roc_curve.png) | ![CM](screenshots/confusion_matrix.png) | ![FI](screenshots/feature_importance.png) |
 
-(Add screenshots here in the next step.)
+## Limitations and future improvements
+- Single dataset, no time dimension, so the model cannot be checked for drift.
+- Random Forest feature importance can favour correlated features; SHAP would
+  give per-prediction explanations.
+- Try gradient boosting (XGBoost / LightGBM) and cost-based threshold selection.
+- Cloud deployment and model monitoring.
 
----
-
-## 📈 Future Improvements
-
-- Hyperparameter tuning
-- SHAP explainability
-- ROC-AUC visualization
-- Cloud deployment
-- Improved UI
-
----
-
-## 👩‍💻 Author
-
+## Author
 Harshali Panchal
