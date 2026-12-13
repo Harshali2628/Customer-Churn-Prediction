@@ -106,5 +106,6 @@ Customer-Churn-Prediction/
 
 ## Author
 **Harshali Panchal**
+B.Tech CSE (AI & ML), VIT Bhopal
 - 💻 GitHub: [Harshali2628](https://github.com/Harshali2628)
 - 💼 LinkedIn: [harshali-panchal](https://www.linkedin.com/in/harshali-panchal-771b6324a)
