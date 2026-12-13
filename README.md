@@ -2,7 +2,10 @@
 
 Predicts whether a telecom customer is likely to churn (leave) or stay, so a
 business can act before the customer is lost. Built on the Telco Customer Churn
-dataset (7,043 customers) and deployed as an interactive Streamlit app.
+dataset (7,043 customers) and deployed as an interactive Streamlit app. Model
+predictions can also be exported for Power BI dashboards.
+
+🚀 **Live Demo:** [customer-churn-prediction app](https://customer-churn-prediction-yhoc8f2nt6aueuz9phpm64.streamlit.app)
 
 ## Results (held-out, stratified test set of 1,407 customers)
 
@@ -25,6 +28,12 @@ churner costs more than sending an offer to someone who would have stayed.
 
 Exact numbers for your own run are saved in `models/metrics.json`.
 
+## Key Insight
+
+Contract type is the strongest signal: **month-to-month customers churn at
+42.7%, compared to only 2.8% on two-year contracts**. The biggest retention
+opportunity is moving month-to-month customers onto longer plans.
+
 ## What the pipeline does
 
 1. **Data cleaning:** drops `customerID`, converts `TotalCharges` to numeric
@@ -45,10 +54,14 @@ Exact numbers for your own run are saved in `models/metrics.json`.
 6. **Threshold selection:** the decision threshold is chosen from out-of-fold
    predictions on the training set, so the test set stays untouched.
 7. **Deployment (`app.py`):** Streamlit app that returns the churn probability
-   and a prediction for a customer in milliseconds.
+   and a prediction for a customer in under 2 seconds.
+8. **Power BI export (`export_predictions.py`):** scores every customer with
+   the saved model and writes `data/churn_predictions_for_powerbi.csv`, which
+   can be loaded into Power BI to build churn dashboards.
 
 ## Tech stack
-Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Streamlit, Joblib
+Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Streamlit, Joblib,
+Power BI
 
 ## How to run
 
@@ -59,6 +72,7 @@ pip install -r requirements.txt
 
 python eda.py                  # EDA findings and plots
 python churn_prediction.py     # train, tune, evaluate, save model + metrics
+python export_predictions.py   # export predictions CSV for Power BI
 streamlit run app.py           # launch the app
 ```
 
@@ -70,8 +84,9 @@ Customer-Churn-Prediction/
 ├── churn_prediction.py     # training, tuning, evaluation
 ├── features.py             # shared feature engineering
 ├── eda.py                  # exploratory data analysis
+├── export_predictions.py   # predictions export for Power BI
 ├── requirements.txt
-├── data/                   # Telco customer churn CSV
+├── data/                   # Telco churn CSV, churn_predictions_for_powerbi.csv
 ├── models/                 # churn_model.pkl, metrics.json
 └── screenshots/            # EDA plots, ROC curve, app screenshots
 ```
@@ -90,4 +105,6 @@ Customer-Churn-Prediction/
 - Cloud deployment and model monitoring.
 
 ## Author
-Harshali Panchal
+**Harshali Panchal**
+- 💻 GitHub: [Harshali2628](https://github.com/Harshali2628)
+- 💼 LinkedIn: [harshali-panchal](https://www.linkedin.com/in/harshali-panchal-771b6324a)
